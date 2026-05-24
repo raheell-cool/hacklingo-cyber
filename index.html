@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="matrixCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+<div id="screenFlash"></div>
+<div id="levelFlash"></div>
+<div id="countdownOverlay"><div id="countdownNumber">3</div></div>
+
+<div class="fixed-controls">
+  <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle light/dark mode">
+    <span id="themeIcon">🌙</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+    <span id="themeLabel">DARK</span>
+  </button>
+  <button class="ctrl-btn" id="soundBtn" onclick="toggleSound()">🔊 SFX</button>
+</div>
+
+<!-- HUB SCREEN -->
+<div class="hl-card" id="hubScreen">
+  <div class="hub-logo">Cyber English Platform</div>
+  <h1 class="hub-title">HACKLINGO</h1>
+  <p class="hub-sub">SELECT YOUR MISSION</p>
+
+  <div class="game-cards">
+    <div class="game-card" onclick="showG1Home()">
+      <span class="game-card-icon">💻</span>
+      <div class="game-card-tag">Game 01</div>
+      <div class="game-card-title">TERMINAL</div>
+      <div class="game-card-desc">Translate words, fix grammar, answer cyber English questions. Live system with lives, streaks & power-ups.</div>
+      <div class="game-card-badge">25 QUESTIONS · 5 LEVELS</div>
+    </div>
+    <div class="game-card" onclick="showG2Home()">
+      <span class="game-card-icon">🧩</span>
+      <div class="game-card-tag">Game 02</div>
+      <div class="game-card-title">WORD PUZZLE</div>
+      <div class="game-card-desc">Decode clues and type the correct word letter by letter. Race against the clock for bonus points.</div>
+      <div class="game-card-badge">25 PUZZLES · 5 LEVELS</div>
+    </div>
+  </div>
+  <button class="hl-btn hl-btn-ghost" style="width:100%;" onclick="showHub_Leaderboard()">🏆 LEADERBOARD</button>
+  <div id="hub_lb" style="display:none; margin-top:14px;">
+    <div class="lb-panel"><div id="hub_lbList"></div></div>
+  </div>
+</div>
+
+<!-- G1 HOME -->
+<div class="hl-card hidden" id="g1HomeScreen">
+  <div class="back-row">
+    <button class="back-btn" onclick="backToHub()">← HUB</button>
+    <span class="game-title" style="font-size:18px;">HACKLINGO TERMINAL</span>
+  </div>
+  <p style="text-align:center; color:var(--muted); font-size:13px; margin-bottom:20px;">Learn English through cyber missions. Complete every level and become the ultimate hacker agent.</p>
+
+  <button class="hl-btn hl-btn-ghost" style="width:100%; margin-bottom:14px;" onclick="g1_toggleLeaderboard()">🏆 LEADERBOARD</button>
+  <div id="g1_lbPanel" style="display:none;">
+    <div class="lb-panel"><div id="g1_lbList"></div></div>
+  </div>
+
+  <h3 style="text-align:center; color:var(--muted); font-size:12px; letter-spacing:3px; margin-bottom:16px;">— CHOOSE YOUR AGENT —</h3>
+  <div class="agent-grid">
+    <div class="agent-card" id="agentAlpha" onclick="g1_selectAgent('alpha')">
+      <span class="agent-emoji">👨‍💻</span>
+      <div class="agent-name">AGENT ALPHA</div>
+      <div class="agent-perk">+2s per question</div>
+    </div>
+    <div class="agent-card" id="agentZero" onclick="g1_selectAgent('zero')">
+      <span class="agent-emoji">👩‍💻</span>
+      <div class="agent-name">AGENT ZERO</div>
+      <div class="agent-perk">+5 pts per correct</div>
+    </div>
+  </div>
+  <button class="hl-btn" style="width:100%; margin-top:20px;" onclick="g1_startGame()">▶ START MISSION</button>
+</div>
+
+<!-- G1 GAME SCREEN -->
+<div class="hl-card hidden" id="g1GameScreen">
+  <div class="back-row">
+    <button class="back-btn" onclick="g1_goHome()">← HOME</button>
+    <h2 class="game-title" style="font-size:16px;">HACKLINGO TERMINAL</h2>
+  </div>
+
+  <div class="agent-bar-g1">👤 <span id="g1_usernameDisplay">AGENT</span> &nbsp;|&nbsp; <span id="g1_avatarDisplay"></span></div>
+
+  <div class="progress-track"><div class="progress-fill" id="g1_progressBar" style="width:0%"></div></div>
+
+  <div class="hud-row">
+    <div class="hud-item" id="g1_livesDisplay">❤️❤️❤️</div>
+    <div class="hud-item" id="g1_levelText" style="font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:2px;color:var(--accent);">LEVEL 1</div>
+    <div class="hud-item" id="g1_timer" style="color:var(--accent);">Time: 10s</div>
+    <div class="hud-item" id="g1_score" style="color:var(--accent3);">Score: 0</div>
+  </div>
+
+  <div class="extras-bar">
+    <div id="g1_streakDisplay"></div>
+    <div id="g1_powerUpBar"></div>
+  </div>
+
+  <div class="hl-output" id="g1_output">
+    <p>> SYSTEM ONLINE...</p>
+    <p>> ACCESSING ENGLISH DATABASE...</p>
+  </div>
+
+  <div class="question-box-g1">
+    <div class="q-label-g1">Mission Briefing</div>
+    <p id="g1_question">Loading...</p>
+    <div id="g1_textArea" style="margin-top:12px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input class="hl-input" type="text" id="g1_answer" placeholder="Type your answer..." style="margin-top:0;">
+        <button class="hl-btn" style="white-space:nowrap;padding:13px 18px;" onclick="g1_checkAnswer()">ENTER</button>
+      </div>
+    </div>
+    <div id="g1_choicesArea" style="display:none;">
+      <div class="choices-grid" id="g1_choicesGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- G1 LEVEL COMPLETE -->
+<div class="hl-card hidden" id="g1_levelComplete">
+  <h2 class="lc-title" id="g1_completeText">LEVEL COMPLETE ✅</h2>
+  <div id="g1_badgeDisplay" class="lc-badge" style="margin:0 auto;display:inline-flex;"></div>
+  <p class="reward-text" id="g1_rewardText"></p>
+  <div class="lc-stats">
+    <div class="lc-stat"><div class="val" id="g1_lc_level">1</div><div class="lbl">LEVEL</div></div>
+    <div class="lc-stat"><div class="val" id="g1_lc_total">0</div><div class="lbl">TOTAL SCORE</div></div>
+    <div class="lc-stat"><div class="val" id="g1_lc_correct">0</div><div class="lbl">CORRECT</div></div>
+    <div class="lc-stat"><div class="val" id="g1_lc_wrong">0</div><div class="lbl">WRONG</div></div>
+  </div>
+  <div class="result-buttons">
+    <button class="hl-btn hl-btn-ghost" onclick="g1_retryLevel()">↻ RETRY</button>
+    <button class="hl-btn" id="g1_nextBtn" onclick="g1_nextLevel()">▶ NEXT LEVEL</button>
+    <button class="hl-btn" id="g1_homeBtn" onclick="g1_goHome()" style="display:none;">🏠 HOME</button>
+  </div>
+</div>
+
+<!-- G1 GAME OVER -->
+<div class="hl-card hidden" id="g1_gameOverScreen">
+  <div class="go-title">💀 GAME OVER</div>
+  <p class="go-msg">> SYSTEM BREACH DETECTED. ALL LIVES LOST.</p>
+  <div class="lc-stats">
+    <div class="lc-stat"><div class="val" id="g1_go_score">0</div><div class="lbl">SCORE</div></div>
+    <div class="lc-stat"><div class="val" id="g1_go_level">1</div><div class="lbl">LEVEL REACHED</div></div>
+  </div>
+  <div class="result-buttons">
+    <button class="hl-btn hl-btn-ghost" onclick="g1_retryFromGameOver()">↻ RETRY</button>
+    <button class="hl-btn" onclick="g1_goHome()">🏠 HOME</button>
+  </div>
+</div>
+
+<!-- G2 HOME -->
+<div class="hl-card hidden" id="g2HomeScreen">
+  <div class="back-row">
+    <button class="back-btn" onclick="backToHub()">← HUB</button>
+    <span class="game-title" style="font-size:18px;">WORD PUZZLE</span>
+  </div>
+  <p style="text-align:center; color:var(--muted); font-size:13px; margin-bottom:28px;">Decode clues and type the answer letter by letter. Race the timer for bonus points!</p>
+  <div class="lc-stats" style="margin-bottom:28px;">
+    <div class="lc-stat"><div class="val">25</div><div class="lbl">PUZZLES</div></div>
+    <div class="lc-stat"><div class="val">5</div><div class="lbl">LEVELS</div></div>
+    <div class="lc-stat"><div class="val">250+</div><div class="lbl">MAX SCORE</div></div>
+    <div class="lc-stat"><div class="val">3</div><div class="lbl">HINTS</div></div>
+  </div>
+  <button class="hl-btn" style="width:100%;" onclick="g2_startGame()">▶ START PUZZLE</button>
+  <button class="hl-btn hl-btn-ghost" style="width:100%; margin-top:10px;" onclick="toggleSound()">🔊 Sound: <span id="g2_soundLabel">ON</span></button>
+</div>
+
+<!-- G2 GAME SCREEN -->
+<div class="hl-card hidden" id="g2GameScreen" style="position:relative;">
+  <div class="back-row">
+    <button class="back-btn" onclick="g2_goHome()">← HOME</button>
+  </div>
+
+  <div class="g2-header">
+    <div class="g2-level-badge" id="g2_levelBadge">LEVEL 1</div>
+    <div class="g2-score"><span style="color:var(--muted);font-size:11px;">PTS </span><span id="g2_score">0</span></div>
+  </div>
+
+  <div class="g2-progress-info">
+    <span id="g2_progressLabel">Question 1 / 25</span>
+    <span id="g2_levelProgress">0 / 5</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="g2_progressFill" style="width:0%"></div></div>
+
+  <div class="timer-row">
+    <div class="timer-arc-wrap">
+      <svg width="44" height="44" viewBox="0 0 44 44">
+        <circle class="timer-arc-bg" cx="22" cy="22" r="18"/>
+        <circle class="timer-arc" id="g2_timerArc" cx="22" cy="22" r="18" stroke="var(--accent3)"/>
+      </svg>
+      <div class="timer-num" id="g2_timerNum">20</div>
+    </div>
+  </div>
+
+  <div class="question-card-g2">
+    <div class="q-label-g2">Decode the word</div>
+    <p id="g2_question"></p>
+  </div>
+
+  <div id="g2_puzzleBox" class="puzzle-box"></div>
+
+  <div class="g2-action-row">
+    <button class="hint-btn-g2" id="g2_hintBtn" onclick="g2_useHint()" title="Hint (💡)">💡</button>
+    <button class="hl-btn" style="flex:1; padding:13px;" onclick="g2_checkAnswer()">CHECK ANSWER</button>
+  </div>
+
+  <div id="g2_result"></div>
+  <div class="hint-toast" id="g2_hintToast"></div>
+</div>
+
+<!-- G2 COMPLETE -->
+<div class="hl-card hidden" id="g2_completeScreen">
+  <div class="complete-emoji">🎉</div>
+  <h2 class="complete-title-g2">PUZZLE MASTER!</h2>
+  <p style="color:var(--muted); font-size:13px; margin-bottom:4px;">You've cracked all 25 puzzles. Legendary.</p>
+  <div class="final-score-box">
+    <div class="final-score-num" id="g2_finalScore">0</div>
+    <div class="final-score-label">FINAL SCORE</div>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <button class="hl-btn hl-btn-ghost" style="flex:1;" onclick="backToHub()">← HUB</button>
+    <button class="hl-btn" style="flex:1;" onclick="g2_startGame()">↺ PLAY AGAIN</button>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
